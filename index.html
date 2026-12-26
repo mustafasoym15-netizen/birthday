@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google" content="notranslate" />
-  <title>عيد ميلاد سعيد — {{ data.person_name }}</title>
+  <title id="pageTitle">عيد ميلاد سعيد</title>
   <style>
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -388,13 +388,11 @@
       <div class="letter-content">
         <div class="header-row">
           <div>
-            <div class="badge">{{ data.badge or "1 يناير • عيد ميلاد وبداية سنة جديدة" }}</div>
-            <h2>{{ data.headline }}</h2>
-            <p class="hint">{{ data.subtitle }}</p>
+            <div class="badge" id="badgeText">1 يناير • عيد ميلاد وبداية سنة جديدة</div>
+            <h2 id="headlineText">كل سنة وإنت طيب</h2>
+            <p class="hint" id="subtitleText"></p>
           </div>
-          {% if data.main_photo %}
-            <img class="main-photo" src="{{ data.main_photo }}" alt="{{ data.person_name }}" />
-          {% endif %}
+          <img class="main-photo" id="mainPhoto" alt="" hidden />
         </div>
 
         <div class="cake-banner">
@@ -412,7 +410,7 @@
           </div>
         </div>
 
-        <div class="counter-box" id="age-counter" data-start="{{ data.birth_date or '2006-01-01T00:00:00' }}">
+        <div class="counter-box" id="age-counter" data-start="2006-01-01T00:00:00">
           <div class="counter-item"><span id="c-years">0</span><small>سنة</small></div>
           <div class="counter-item"><span id="c-months">0</span><small>شهر</small></div>
           <div class="counter-item"><span id="c-days">0</span><small>يوم</small></div>
@@ -423,20 +421,7 @@
 
         <div class="jan1-countdown" id="jan1-countdown">جاري حساب الوقت المتبقي على 1 يناير...</div>
 
-        <div class="cards-stack">
-          {% for card in data.cards %}
-            <article class="card">
-              {% if card.photo %}
-                <img src="{{ card.photo }}" alt="{{ card.title }}" />
-              {% endif %}
-              <div class="card-top">
-                <h3>{{ card.title }}</h3>
-                <span class="card-index">{{ "%02d"|format(loop.index) }}</span>
-              </div>
-              <p>{{ card.text }}</p>
-            </article>
-          {% endfor %}
-        </div>
+        <div class="cards-stack" id="cardsStack"></div>
 
         <div class="actions">
           <button class="lock-btn" id="closeBtn" type="button">إعادة قفل الظرف</button>
@@ -451,175 +436,117 @@
       const seal = document.getElementById("waxSeal");
       const candle = document.getElementById("candleDrag");
       const closeBtn = document.getElementById("closeBtn");
-      const cards = Array.from(document.querySelectorAll(".card"));
+      const cardsStack = document.getElementById("cardsStack");
+      const counterEl = document.getElementById("age-counter");
+      let cards = [];
       let opening = false;
 
-      // إعداد زر "قراءة المزيد" للنصوص الطويلة فقط
-      cards.forEach((card) => {
-        const p = card.querySelector("p");
-        if (!p) return;
-        const textLen = p.textContent.trim().length;
-        if (textLen > 240) {
-          p.classList.add("is-clamped");
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "toggle-text-btn";
-          btn.textContent = "قراءة المزيد";
-          btn.addEventListener("click", () => {
-            const expanded = !p.classList.contains("is-clamped");
-            p.classList.toggle("is-clamped", expanded);
-            btn.textContent = expanded ? "قراءة المزيد" : "إخفاء";
-          });
-          card.appendChild(btn);
-        }
-      });
+      const DEFAULT_DATA = {
+        person_name: "صديقي",
+        badge: "1 يناير • عيد ميلاد وبداية سنة جديدة",
+        headline: "كل سنة وإنت طيب يا",
+        subtitle: "رسالة خاصة جدًا بتفتح بعد ما الختم يولّع بالشمعة.",
+        birth_date: "2006-01-01T00:00:00",
+        main_photo: "",
+        cards: []
+      };
 
-      function launchConfetti() {
-        const colors = ["#f3d5a5", "#e06d53", "#ffd166", "#f4a261", "#fff6ea"];
-        for (let i = 0; i < 36; i++) {
-          const piece = document.createElement("span");
-          piece.className = "confetti-piece";
-          piece.style.left = Math.random() * 100 + "vw";
-          piece.style.background = colors[i % colors.length];
-          piece.style.animationDelay = (Math.random() * 0.5) + "s";
-          document.body.appendChild(piece);
-          setTimeout(() => piece.remove(), 3200);
-        }
+      function fixPath(src) {
+        if (!src) return "";
+        if (/^(https?:\/\/|data:|blob:)/i.test(src)) return src;
+        return "./" + src.replace(/^\/+/, "");
       }
 
-      function revealCardsSequentially() {
-        cards.forEach((card, i) => {
-          card.classList.remove("is-visible");
-          setTimeout(() => card.classList.add("is-visible"), 180 * (i + 1));
+      function setupClamps() {
+        cards.forEach((card) => {
+          const p = card.querySelector("p");
+          if (!p) return;
+          const textLen = p.textContent.trim().length;
+          if (textLen > 240 && !card.querySelector(".toggle-text-btn")) {
+            p.classList.add("is-clamped");
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "toggle-text-btn";
+            btn.textContent = "قراءة المزيد";
+            btn.addEventListener("click", () => {
+              const expanded = !p.classList.contains("is-clamped");
+              p.classList.toggle("is-clamped", expanded);
+              btn.textContent = expanded ? "قراءة المزيد" : "إخفاء";
+            });
+            card.appendChild(btn);
+          }
         });
       }
 
-      function igniteAndOpen() {
-        if (opening) return;
-        opening = true;
-        seal.classList.add("is-lit");
-        setTimeout(() => {
-          box.classList.add("is-open");
-          launchConfetti();
-          revealCardsSequentially();
-          opening = false;
-        }, 420);
-      }
+      function renderData(data) {
+        const d = { ...DEFAULT_DATA, ...(data || {}) };
+        document.getElementById("pageTitle").textContent = `عيد ميلاد سعيد — ${d.person_name}`;
+        document.getElementById("badgeText").textContent = d.badge || DEFAULT_DATA.badge;
+        document.getElementById("headlineText").textContent = d.headline || DEFAULT_DATA.headline;
+        document.getElementById("subtitleText").textContent = d.subtitle || "";
 
-      seal.addEventListener("click", igniteAndOpen);
-
-      closeBtn.addEventListener("click", () => {
-        box.classList.remove("is-open");
-        seal.classList.remove("is-lit");
-        candle.style.transform = "";
-        cards.forEach((card) => card.classList.remove("is-visible"));
-      });
-
-      let dragging = false;
-      let startX = 0, startY = 0;
-
-      candle.addEventListener("pointerdown", (e) => {
-        dragging = true;
-        startX = e.clientX;
-        startY = e.clientY;
-        candle.setPointerCapture(e.pointerId);
-      });
-
-      candle.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        candle.style.transform = `translate(${dx}px, ${dy}px)`;
-
-        const sealRect = seal.getBoundingClientRect();
-        const candleRect = candle.getBoundingClientRect();
-        const overlap = !(
-          candleRect.right < sealRect.left ||
-          candleRect.left > sealRect.right ||
-          candleRect.bottom < sealRect.top ||
-          candleRect.top > sealRect.bottom
-        );
-        if (overlap) {
-          dragging = false;
-          candle.style.transform = "";
-          igniteAndOpen();
-        }
-      });
-
-      const stopDrag = () => {
-        if (!dragging) return;
-        dragging = false;
-        candle.style.transform = "";
-      };
-      candle.addEventListener("pointerup", stopDrag);
-      candle.addEventListener("pointercancel", stopDrag);
-
-      // عداد العمر من تاريخ الميلاد
-      const counterEl = document.getElementById("age-counter");
-      const start = new Date(counterEl.dataset.start || "2006-01-01T00:00:00");
-
-      function updateCounter() {
-        const now = new Date();
-        if (now >= start) {
-          let years = now.getFullYear() - start.getFullYear();
-          let months = now.getMonth() - start.getMonth();
-          let days = now.getDate() - start.getDate();
-
-          if (days < 0) {
-            const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-            days += prevMonthDays;
-            months -= 1;
-          }
-          if (months < 0) {
-            months += 12;
-            years -= 1;
-          }
-
-          const anchor = new Date(
-            start.getFullYear() + years,
-            start.getMonth() + months,
-            start.getDate(),
-            start.getHours(),
-            start.getMinutes(),
-            start.getSeconds()
-          );
-          let diffSec = Math.max(0, Math.floor((now - anchor) / 1000));
-          const hours = Math.floor(diffSec / 3600) % 24;
-          diffSec %= 3600;
-          const minutes = Math.floor(diffSec / 60);
-          const seconds = diffSec % 60;
-
-          document.getElementById("c-years").textContent = years;
-          document.getElementById("c-months").textContent = months;
-          document.getElementById("c-days").textContent = days;
-          document.getElementById("c-hours").textContent = String(hours).padStart(2, "0");
-          document.getElementById("c-minutes").textContent = String(minutes).padStart(2, "0");
-          document.getElementById("c-seconds").textContent = String(seconds).padStart(2, "0");
+        if (d.birth_date) {
+          counterEl.dataset.start = d.birth_date;
         }
 
-        // مؤقت تنازلي لأقرب 1 يناير
-        const jan1El = document.getElementById("jan1-countdown");
-        let target = new Date(now.getFullYear(), 0, 1, 0, 0, 0);
-        const isJan1Today = now.getMonth() === 0 && now.getDate() === 1;
-        if (now >= target && !isJan1Today) {
-          target = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
-        }
-
-        if (isJan1Today) {
-          jan1El.textContent = "النهاردة 1 يناير — عيد ميلاد سعيد وبداية سنة جديدة!";
+        const mainPhoto = document.getElementById("mainPhoto");
+        const photoSrc = fixPath(d.main_photo);
+        if (photoSrc) {
+          mainPhoto.src = photoSrc;
+          mainPhoto.alt = d.person_name;
+          mainPhoto.hidden = false;
         } else {
-          const totalSec = Math.max(0, Math.floor((target - now) / 1000));
-          const d = Math.floor(totalSec / 86400);
-          const h = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, "0");
-          const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
-          const s = String(totalSec % 60).padStart(2, "0");
-          jan1El.textContent = `فاضل على 1 يناير: ${d} يوم و ${h}:${m}:${s}`;
+          mainPhoto.hidden = true;
         }
+
+        cardsStack.innerHTML = "";
+        (Array.isArray(d.cards) ? d.cards : []).forEach((item, idx) => {
+          const article = document.createElement("article");
+          article.className = "card";
+
+          const imgPath = fixPath(item && item.photo);
+          if (imgPath) {
+            const img = document.createElement("img");
+            img.src = imgPath;
+            img.alt = (item && item.title) || "";
+            article.appendChild(img);
+          }
+
+          const top = document.createElement("div");
+          top.className = "card-top";
+
+          const h3 = document.createElement("h3");
+          h3.textContent = (item && item.title) || "";
+
+          const indexSpan = document.createElement("span");
+          indexSpan.className = "card-index";
+          indexSpan.textContent = String(idx + 1).padStart(2, "0");
+
+          top.appendChild(h3);
+          top.appendChild(indexSpan);
+          article.appendChild(top);
+
+          const p = document.createElement("p");
+          p.textContent = (item && item.text) || "";
+          article.appendChild(p);
+
+          cardsStack.appendChild(article);
+        });
+
+        cards = Array.from(cardsStack.querySelectorAll(".card"));
+        setupClamps();
       }
 
-      updateCounter();
-      setInterval(updateCounter, 1000);
-    })();
-  </script>
-</body>
-</html>
+      async function loadBirthdayJson() {
+        renderData(DEFAULT_DATA);
+        try {
+          const res = await fetch("./birthday.json", { cache: "no-store" });
+          if (res.ok) {
+            const json = await res.json();
+            renderData(json);
+          }
+        } catch {}
+      }
+
+      function launchConfetti() {
+        const colors = ["#f3d5a5
