@@ -5,56 +5,136 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>عيد ميلاد سعيد</title>
   <style>
+    :root {
+      --bg: #110b16;
+      --panel: #1c1224;
+      --panel-2: #261831;
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.28);
+      --text: #fff7ed;
+      --muted: #d8c7df;
+    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: Tahoma, sans-serif;
-      background: #140d1a;
-      color: #fff7ed;
-      display: grid;
-      place-items: center;
-      padding: 20px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 16px;
     }
-    .box {
-      width: min(720px, 100%);
-      background: #21162b;
-      border: 1px solid #f59e0b55;
-      border-radius: 20px;
-      padding: 28px;
+    .shell {
+      width: min(860px, 100%);
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--gold-soft);
+      border-radius: 28px;
+      padding: 36px 24px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    }
+    .gate {
       text-align: center;
+      padding: 28px 12px;
     }
-    button {
-      background: #f59e0b;
-      color: #140d1a;
+    .seal-btn {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #160d1c;
       border: 0;
       border-radius: 999px;
-      padding: 12px 26px;
-      font-size: 16px;
-      font-weight: bold;
+      padding: 15px 34px;
+      font-size: 1.05rem;
+      font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.3);
+      transition: transform 0.2s ease;
     }
-    #content { display: none; margin-top: 20px; }
-    #content.open { display: block; }
-    img { max-width: 260px; width: 100%; border-radius: 14px; margin: 14px auto; display: block; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 18px; text-align: right; }
-    .card { background: #140d1a; padding: 14px; border-radius: 12px; }
+    .seal-btn:hover { transform: translateY(-2px); }
+    .profile { display: none; animation: reveal 0.45s ease; }
+    .profile.open { display: block; }
+    .hero {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 28px;
+    }
+    .headline { margin: 0 0 8px; color: var(--muted); font-size: 1.15rem; }
+    .name { margin: 0 0 12px; font-size: clamp(2rem, 5vw, 3rem); color: #fde68a; }
+    .subtitle { margin: 0 auto 22px; color: var(--muted); line-height: 1.8; }
+    .hero-img {
+      width: min(380px, 100%);
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 22px;
+      border: 1px solid var(--gold-soft);
+      display: block;
+      margin: 0 auto;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .card {
+      background: rgba(17, 11, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 18px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover, .card.active {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+    .card h3 { margin: 0 0 8px; color: #fcd34d; font-size: 1.05rem; }
+    .card p { margin: 0; color: var(--muted); line-height: 1.65; font-size: 0.95rem; }
+    .detail {
+      margin-top: 18px;
+      background: rgba(17, 11, 22, 0.85);
+      border: 1px solid var(--gold-soft);
+      border-radius: 18px;
+      padding: 20px;
+      display: none;
+    }
+    .detail.show { display: block; }
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body>
-  <div class="box">
-    <button id="btn" type="button">افتح الختم بالشمعة</button>
-    <div id="content">
-      <p id="headline">كل سنة وإنت طيب يا</p>
-      <h1 id="name">صديقي</h1>
-      <p id="subtitle">رسالة خاصة جدًا بتفتح بعد ما الختم يولّع بالشمعة.</p>
-      <img id="photo" alt="" hidden />
-      <div id="cards" class="cards"></div>
+  <main class="shell">
+    <div id="gate" class="gate">
+      <button id="openBtn" class="seal-btn" type="button">افتح الختم بالشمعة</button>
     </div>
-  </div>
+
+    <section id="profile" class="profile" aria-live="polite">
+      <header class="hero">
+        <p id="headline" class="headline"></p>
+        <h1 id="personName" class="name"></h1>
+        <p id="subtitle" class="subtitle"></p>
+        <img id="mainPhoto" class="hero-img" alt="الصورة الرئيسية" hidden />
+      </header>
+
+      <div id="cards" class="cards"></div>
+      <div id="detail" class="detail"></div>
+    </section>
+  </main>
+
   <script>
-    const fixPath = (p) => (!p || /^https?:\/\//i.test(p)) ? (p || "") : p.replace(/^\/+/, "");
-    document.getElementById("btn").addEventListener("click", async () => {
-      let data = {
+    const fixPath = (src) => {
+      if (!src) return "";
+      if (/^(https?:\/\/|data:|blob:)/i.test(src)) return src;
+      return src.replace(/^\/+/, "");
+    };
+
+    async function loadBirthday() {
+      const fallback = {
         person_name: "صديقي",
         headline: "كل سنة وإنت طيب يا",
         subtitle: "رسالة خاصة جدًا بتفتح بعد ما الختم يولّع بالشمعة.",
@@ -62,27 +142,60 @@
         cards: []
       };
       try {
-        const r = await fetch("./birthday.json", { cache: "no-store" });
-        if (r.ok) data = { ...data, ...(await r.json()) };
-      } catch {}
-      document.getElementById("headline").textContent = data.headline;
-      document.getElementById("name").textContent = data.person_name;
-      document.getElementById("subtitle").textContent = data.subtitle;
+        const res = await fetch("./birthday.json", { cache: "no-store" });
+        if (!res.ok) return fallback;
+        return { ...fallback, ...(await res.json()) };
+      } catch {
+        return fallback;
+      }
+    }
+
+    function renderBirthday(data) {
+      document.title = `${data.headline || ""} ${data.person_name || ""}`.trim() || "عيد ميلاد سعيد";
+      document.getElementById("headline").textContent = data.headline || "";
+      document.getElementById("personName").textContent = data.person_name || "";
+      document.getElementById("subtitle").textContent = data.subtitle || "";
+
+      const img = document.getElementById("mainPhoto");
       const photo = fixPath(data.main_photo);
       if (photo) {
-        const img = document.getElementById("photo");
         img.src = photo;
         img.hidden = false;
       }
-      const wrap = document.getElementById("cards");
-      (data.cards || []).forEach((c) => {
-        const d = document.createElement("div");
-        d.className = "card";
-        d.textContent = typeof c === "string" ? c : (c.title || c.text || JSON.stringify(c));
-        wrap.appendChild(d);
+
+      const cardsEl = document.getElementById("cards");
+      const detailEl = document.getElementById("detail");
+      cardsEl.innerHTML = "";
+
+      const cards = Array.isArray(data.cards) ? data.cards : [];
+      cards.forEach((item, idx) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        const isObj = item && typeof item === "object";
+        const title = isObj ? (item.title || item.heading || `بطاقة ${idx + 1}`) : String(item);
+        const body = isObj ? (item.text || item.message || item.body || item.description || "") : "";
+        const cardImg = isObj ? fixPath(item.image || item.photo || "") : "";
+
+        card.innerHTML = `<h3>${title}</h3>${body ? `<p>${body}</p>` : ""}`;
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".card").forEach((el) => el.classList.remove("active"));
+          card.classList.add("active");
+          detailEl.innerHTML = `
+            <h3>${title}</h3>
+            ${body ? `<p>${body}</p>` : ""}
+            ${cardImg ? `<img src="${cardImg}" alt="${title}" style="max-width:100%;border-radius:14px;margin-top:12px;" />` : ""}
+          `;
+          detailEl.classList.add("show");
+        });
+        cardsEl.appendChild(card);
       });
-      document.getElementById("btn").style.display = "none";
-      document.getElementById("content").classList.add("open");
+    }
+
+    document.getElementById("openBtn").addEventListener("click", async () => {
+      const data = await loadBirthday();
+      renderBirthday(data);
+      document.getElementById("gate").style.display = "none";
+      document.getElementById("profile").classList.add("open");
     });
   </script>
 </body>
