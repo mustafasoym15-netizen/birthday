@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عيد ميلاد سعيد</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Tahoma, sans-serif;
+      background: #140d1a;
+      color: #fff7ed;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .box {
+      width: min(720px, 100%);
+      background: #21162b;
+      border: 1px solid #f59e0b55;
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+    }
+    button {
+      background: #f59e0b;
+      color: #140d1a;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #content { display: none; margin-top: 20px; }
+    #content.open { display: block; }
+    img { max-width: 260px; width: 100%; border-radius: 14px; margin: 14px auto; display: block; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 18px; text-align: right; }
+    .card { background: #140d1a; padding: 14px; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <button id="btn" type="button">افتح الختم بالشمعة</button>
+    <div id="content">
+      <p id="headline">كل سنة وإنت طيب يا</p>
+      <h1 id="name">صديقي</h1>
+      <p id="subtitle">رسالة خاصة جدًا بتفتح بعد ما الختم يولّع بالشمعة.</p>
+      <img id="photo" alt="" hidden />
+      <div id="cards" class="cards"></div>
+    </div>
+  </div>
+  <script>
+    const fixPath = (p) => (!p || /^https?:\/\//i.test(p)) ? (p || "") : p.replace(/^\/+/, "");
+    document.getElementById("btn").addEventListener("click", async () => {
+      let data = {
+        person_name: "صديقي",
+        headline: "كل سنة وإنت طيب يا",
+        subtitle: "رسالة خاصة جدًا بتفتح بعد ما الختم يولّع بالشمعة.",
+        main_photo: "",
+        cards: []
+      };
+      try {
+        const r = await fetch("./birthday.json", { cache: "no-store" });
+        if (r.ok) data = { ...data, ...(await r.json()) };
+      } catch {}
+      document.getElementById("headline").textContent = data.headline;
+      document.getElementById("name").textContent = data.person_name;
+      document.getElementById("subtitle").textContent = data.subtitle;
+      const photo = fixPath(data.main_photo);
+      if (photo) {
+        const img = document.getElementById("photo");
+        img.src = photo;
+        img.hidden = false;
+      }
+      const wrap = document.getElementById("cards");
+      (data.cards || []).forEach((c) => {
+        const d = document.createElement("div");
+        d.className = "card";
+        d.textContent = typeof c === "string" ? c : (c.title || c.text || JSON.stringify(c));
+        wrap.appendChild(d);
+      });
+      document.getElementById("btn").style.display = "none";
+      document.getElementById("content").classList.add("open");
+    });
+  </script>
+</body>
+</html>
