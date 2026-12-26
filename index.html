@@ -37,6 +37,7 @@
       align-items: center;
       gap: 18px;
       padding: 24px 12px 12px;
+      z-index: 2;
     }
     .envelope-shell {
       position: relative;
@@ -58,12 +59,13 @@
       clip-path: polygon(0 0, 100% 0, 50% 100%);
       transform-origin: top center;
       transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 2;
+      z-index: 1;
+      pointer-events: none;
     }
     .envelope-box.is-open .envelope-flap { transform: rotateX(180deg); }
     .wax-seal {
       position: relative;
-      z-index: 4;
+      z-index: 5;
       width: 92px; height: 92px;
       border-radius: 50%;
       border: 3px solid rgba(255, 224, 196, 0.55);
@@ -72,6 +74,7 @@
       font-weight: 700;
       font-size: 1.05rem;
       cursor: pointer;
+      pointer-events: auto;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
       transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
@@ -80,14 +83,27 @@
       box-shadow: 0 0 28px rgba(255, 179, 71, 0.9), 0 0 56px rgba(235, 94, 64, 0.65);
       transform: scale(1.1);
     }
-    .candle-dock { display: flex; align-items: center; gap: 12px; color: rgba(255, 246, 234, 0.85); font-size: 0.9rem; }
+    .candle-dock {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255, 246, 234, 0.85);
+      font-size: 0.9rem;
+    }
     .candle-drag {
-      user-select: none; touch-action: none; cursor: grab;
-      padding: 8px 16px; border-radius: 999px;
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
+      padding: 8px 16px;
+      border-radius: 999px;
       background: rgba(243, 213, 165, 0.14);
       border: 1px solid rgba(243, 213, 165, 0.45);
-      color: #ffe4b5; font-weight: 700;
+      color: #ffe4b5;
+      font-weight: 700;
     }
+    .candle-drag:active { cursor: grabbing; }
     .letter-content { display: none; }
     .envelope-box.is-open .envelope-cover { display: none; }
     .envelope-box.is-open .letter-content { display: block; }
@@ -247,71 +263,35 @@
         document.getElementById("pageTitle").textContent = "عيد ميلاد سعيد — " + (d.person_name || "انا");
         document.getElementById("headlineText").textContent = (d.headline || FALLBACK_DATA.headline).trim();
         document.getElementById("subtitleText").textContent = (d.subtitle || "").trim();
-        if (d.birth_date) counterEl.dataset.start = String(d.birth_date).trim();
+        if (d.birth_date && counterEl) counterEl.dataset.start = String(d.birth_date).trim();
 
         const mainPhoto = document.getElementById("mainPhoto");
         const mainSrc = fixPath(d.main_photo);
-        if (mainSrc) {
-          mainPhoto.src = mainSrc;
-          mainPhoto.hidden = false;
-          mainPhoto.onerror = () => { mainPhoto.hidden = true; };
-        }
-
-        cardsStack.innerHTML = "";
-        (Array.isArray(d.cards) ? d.cards : []).forEach((item, idx) => {
-          const article = document.createElement("article");
-          article.className = "card";
-
-          const imgSrc = fixPath(item && item.photo);
-          if (imgSrc) {
-            const img = document.createElement("img");
-            img.src = imgSrc;
-            img.alt = (item && item.title) || "";
-            img.onerror = () => img.remove();
-            article.appendChild(img);
+        if (mainPhoto) {
+          if (mainSrc) {
+            mainPhoto.src = mainSrc;
+            mainPhoto.hidden = false;
+            mainPhoto.onerror = () => { mainPhoto.hidden = true; };
+          } else {
+            mainPhoto.hidden = true;
           }
-
-          const top = document.createElement("div");
-          top.className = "card-top";
-          const h3 = document.createElement("h3");
-          h3.textContent = ((item && item.title) || "").trim();
-          const idxSpan = document.createElement("span");
-          idxSpan.className = "card-index";
-          idxSpan.textContent = String(idx + 1).padStart(2, "0");
-          top.appendChild(h3);
-          top.appendChild(idxSpan);
-          article.appendChild(top);
-
-          const p = document.createElement("p");
-          p.textContent = ((item && item.text) || "").trim();
-          article.appendChild(p);
-          cardsStack.appendChild(article);
-        });
-
-        cards = Array.from(cardsStack.querySelectorAll(".card"));
-        if (box.classList.contains("is-open")) {
-          cards.forEach((c) => c.classList.add("is-visible"));
         }
-      }
 
-      function launchConfetti() {
-        const colors = ["#f3d5a5", "#e06d53", "#ffd166", "#f4a261", "#fff6ea"];
-        for (let i = 0; i < 36; i++) {
-          const piece = document.createElement("span");
-          piece.className = "confetti-piece";
-          piece.style.left = Math.random() * 100 + "vw";
-          piece.style.background = colors[i % colors.length];
-          piece.style.animationDelay = (Math.random() * 0.5) + "s";
-          document.body.appendChild(piece);
-          setTimeout(() => piece.remove(), 3200);
-        }
-      }
+        if (cardsStack) {
+          cardsStack.innerHTML = "";
+          (Array.isArray(d.cards) ? d.cards : []).forEach((item, idx) => {
+            const article = document.createElement("article");
+            article.className = "card";
 
-      function igniteAndOpen() {
-        if (opening) return;
-        opening = true;
-        seal.classList.add("is-lit");
-        setTimeout(() => {
-          box.classList.add("is-open");
-          launchConfetti();
-          cards.forEach((card, i) => {
+            const imgSrc = fixPath(item && item.photo);
+            if (imgSrc) {
+              const img = document.createElement("img");
+              img.src = imgSrc;
+              img.alt = (item && item.title) || "";
+              img.onerror = () => img.remove();
+              article.appendChild(img);
+            }
+
+            const top = document.createElement("div");
+            top.className = "card-top";
+            const h3 = document.create
