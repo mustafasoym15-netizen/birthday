@@ -37,7 +37,6 @@
       align-items: center;
       gap: 18px;
       padding: 24px 12px 12px;
-      z-index: 2;
     }
     .envelope-shell {
       position: relative;
@@ -66,58 +65,40 @@
     .wax-seal {
       position: relative;
       z-index: 5;
-      width: 92px; height: 92px;
+      width: 96px; height: 96px;
       border-radius: 50%;
       border: 3px solid rgba(255, 224, 196, 0.55);
       background: radial-gradient(circle at 30% 30%, #c84b44, #7e1f1c);
       color: #fff2e2;
       font-weight: 700;
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       cursor: pointer;
-      pointer-events: auto;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .wax-seal:hover { transform: scale(1.05); }
     .wax-seal.is-lit {
-      box-shadow: 0 0 28px rgba(255, 179, 71, 0.9), 0 0 56px rgba(235, 94, 64, 0.65);
+      box-shadow: 0 0 28px rgba(255, 179, 71, 0.95), 0 0 56px rgba(235, 94, 64, 0.7);
       transform: scale(1.1);
     }
     .candle-dock {
-      position: relative;
-      z-index: 6;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: rgba(255, 246, 234, 0.85);
-      font-size: 0.9rem;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+      color: rgba(255, 246, 234, 0.85); font-size: 0.9rem;
     }
     .candle-drag {
-      user-select: none;
-      touch-action: none;
-      cursor: grab;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: rgba(243, 213, 165, 0.14);
+      user-select: none; touch-action: none; cursor: grab;
+      padding: 9px 16px; border-radius: 999px;
+      background: rgba(243, 213, 165, 0.16);
       border: 1px solid rgba(243, 213, 165, 0.45);
-      color: #ffe4b5;
-      font-weight: 700;
+      color: #ffe4b5; font-weight: 700;
     }
-    .candle-drag:active { cursor: grabbing; }
     .letter-content { display: none; }
     .envelope-box.is-open .envelope-cover { display: none; }
     .envelope-box.is-open .letter-content { display: block; }
-    .badge {
-      display: inline-block;
-      background: rgba(243, 213, 165, 0.14);
-      border: 1px solid rgba(243, 213, 165, 0.35);
-      color: #f3d5a5; border-radius: 999px;
-      padding: 5px 14px; font-size: 0.85rem; margin-bottom: 10px;
-    }
     .header-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
     .main-photo {
-      width: 86px; height: 86px; border-radius: 50%; object-fit: cover;
-      border: 2px solid #d4a86a; flex-shrink: 0; animation: floatY 4s ease-in-out infinite;
+      width: 88px; height: 88px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #d4a86a; flex-shrink: 0;
     }
     .cake-banner {
       display: flex; align-items: center; justify-content: center; gap: 18px;
@@ -138,10 +119,8 @@
     .cards-stack { display: flex; flex-direction: column; gap: 24px; }
     .card {
       background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(243, 213, 165, 0.22);
-      border-radius: 18px; padding: 20px; opacity: 0; transform: translateY(24px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
+      border-radius: 18px; padding: 20px;
     }
-    .card.is-visible { opacity: 1; transform: translateY(0); }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 8px; }
     .card-index {
       display: inline-flex; align-items: center; justify-content: center;
@@ -149,15 +128,12 @@
       background: rgba(243, 213, 165, 0.16); border: 1px solid rgba(243, 213, 165, 0.35);
       color: #f3d5a5; font-weight: 700; font-size: 0.85rem;
     }
-    .card img { width: 100%; max-height: 380px; object-fit: cover; border-radius: 14px; animation: floatY 4.5s ease-in-out infinite; }
+    .card img { width: 100%; max-height: 380px; object-fit: cover; border-radius: 14px; }
     .card h3 { margin: 0; color: #f3d5a5; font-weight: 600; }
-    .card p { margin: 0; min-height: 80px; line-height: 1.95; white-space: pre-line; color: rgba(255, 246, 234, 0.9); }
+    .card p { margin: 0; line-height: 1.95; white-space: pre-line; color: rgba(255, 246, 234, 0.9); }
     .actions { margin-top: 24px; text-align: end; }
     .lock-btn { background: #e5b869; color: #1b1116; border: none; border-radius: 10px; padding: 10px 18px; font-weight: 700; cursor: pointer; }
-    .confetti-piece { position: fixed; top: -12px; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; z-index: 999; animation: fallConfetti 2.6s linear forwards; }
-    @keyframes fallConfetti { to { transform: translateY(105vh) rotate(540deg); opacity: 0; } }
     @keyframes flicker { 0% { transform: scale(0.95) rotate(-2deg); } 100% { transform: scale(1.08) rotate(3deg); } }
-    @keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
     @media (max-width: 640px) {
       .counter-box { grid-template-columns: repeat(3, 1fr); }
       .header-row, .cake-banner { flex-direction: column; text-align: center; }
@@ -169,7 +145,7 @@
   <div class="stage">
     <div class="intro">
       <h1>رسالة خاصة جدًا</h1>
-      <p class="hint">اسحب الشمعة للختم عشان يولّع ويفتح — أو اضغط على البصمة مباشرة.</p>
+      <p class="hint">اضغط على البصمة أو اسحب الشمعة للختم عشان يفتح.</p>
     </div>
 
     <div class="envelope-box" id="envelopeBox">
@@ -180,18 +156,17 @@
         </div>
         <div class="candle-dock">
           <div class="candle-drag" id="candleDrag" role="button" tabindex="0">🕯️ اسحب الشمعة</div>
-          <span>قربها من الختم أو اضغط على البصمة</span>
+          <span>أو اضغط على البصمة مباشرة</span>
         </div>
       </div>
 
       <div class="letter-content">
         <div class="header-row">
           <div>
-            <div class="badge" id="badgeText">1 يناير • عيد ميلاد وبداية سنة جديدة</div>
             <h2 id="headlineText">كل سنه وانت طيب يا انا</h2>
             <p class="hint" id="subtitleText">رحلة من 2006 لحد النهاردة.. ذكريات، شغل، وخطوات لقدام.</p>
           </div>
-          <img class="main-photo" id="mainPhoto" alt="انا" hidden />
+          <img class="main-photo" id="mainPhoto" src="./static/images/2.jpeg" alt="انا" />
         </div>
 
         <div class="cake-banner">
@@ -236,10 +211,8 @@
       const closeBtn = document.getElementById("closeBtn");
       const cardsStack = document.getElementById("cardsStack");
       const counterEl = document.getElementById("age-counter");
-      let cards = [];
-      let opening = false;
 
-      const FALLBACK_DATA = {
+      const FALLBACK = {
         person_name: "انا",
         headline: "كل سنه وانت طيب يا انا",
         subtitle: "رحلة من 2006 لحد النهاردة.. ذكريات، شغل، وخطوات لقدام.",
@@ -252,46 +225,117 @@
         ]
       };
 
-      function fixPath(src) {
-        if (!src) return "";
-        if (/^(https?:\/\/|data:|blob:)/i.test(src)) return src;
-        return "./" + String(src).trim().replace(/^\/+/, "");
-      }
+      const fixPath = (p) => (!p ? "" : /^(https?:\/\/|data:|blob:)/i.test(p) ? p : "./" + String(p).trim().replace(/^\/+/, ""));
 
-      function renderData(data) {
-        const d = { ...FALLBACK_DATA, ...(data || {}) };
-        document.getElementById("pageTitle").textContent = "عيد ميلاد سعيد — " + (d.person_name || "انا");
-        document.getElementById("headlineText").textContent = (d.headline || FALLBACK_DATA.headline).trim();
-        document.getElementById("subtitleText").textContent = (d.subtitle || "").trim();
-        if (d.birth_date && counterEl) counterEl.dataset.start = String(d.birth_date).trim();
+      function renderData(d) {
+        const data = { ...FALLBACK, ...(d || {}) };
+        document.getElementById("pageTitle").textContent = "عيد ميلاد سعيد — " + (data.person_name || "انا");
+        document.getElementById("headlineText").textContent = (data.headline || FALLBACK.headline).trim();
+        document.getElementById("subtitleText").textContent = (data.subtitle || "").trim();
+        if (data.birth_date) counterEl.dataset.start = String(data.birth_date).trim();
 
         const mainPhoto = document.getElementById("mainPhoto");
-        const mainSrc = fixPath(d.main_photo);
-        if (mainPhoto) {
-          if (mainSrc) {
-            mainPhoto.src = mainSrc;
-            mainPhoto.hidden = false;
-            mainPhoto.onerror = () => { mainPhoto.hidden = true; };
-          } else {
-            mainPhoto.hidden = true;
-          }
+        const src = fixPath(data.main_photo);
+        if (src) {
+          mainPhoto.src = src;
+          mainPhoto.style.display = "";
+          mainPhoto.onerror = () => { mainPhoto.style.display = "none"; };
         }
 
-        if (cardsStack) {
-          cardsStack.innerHTML = "";
-          (Array.isArray(d.cards) ? d.cards : []).forEach((item, idx) => {
-            const article = document.createElement("article");
-            article.className = "card";
+        cardsStack.innerHTML = "";
+        (Array.isArray(data.cards) ? data.cards : []).forEach((item, i) => {
+          const article = document.createElement("article");
+          article.className = "card";
+          const imgSrc = fixPath(item && item.photo);
+          if (imgSrc) {
+            const img = document.createElement("img");
+            img.src = imgSrc;
+            img.alt = (item && item.title) || "";
+            img.onerror = () => img.remove();
+            article.appendChild(img);
+          }
+          const top = document.createElement("div");
+          top.className = "card-top";
+          const h3 = document.createElement("h3");
+          h3.textContent = ((item && item.title) || "").trim();
+          const idx = document.createElement("span");
+          idx.className = "card-index";
+          idx.textContent = String(i + 1).padStart(2, "0");
+          top.append(h3, idx);
+          const p = document.createElement("p");
+          p.textContent = ((item && item.text) || "").trim();
+          article.append(top, p);
+          cardsStack.appendChild(article);
+        });
+      }
 
-            const imgSrc = fixPath(item && item.photo);
-            if (imgSrc) {
-              const img = document.createElement("img");
-              img.src = imgSrc;
-              img.alt = (item && item.title) || "";
-              img.onerror = () => img.remove();
-              article.appendChild(img);
-            }
+      function openEnvelope() {
+        seal.classList.add("is-lit");
+        setTimeout(() => box.classList.add("is-open"), 180);
+      }
 
-            const top = document.createElement("div");
-            top.className = "card-top";
-            const h3 = document.create
+      seal.addEventListener("click", openEnvelope);
+      closeBtn.addEventListener("click", () => {
+        box.classList.remove("is-open");
+        seal.classList.remove("is-lit");
+        candle.style.transform = "";
+      });
+
+      let dragging = false, sx = 0, sy = 0;
+      candle.addEventListener("pointerdown", (e) => {
+        dragging = true; sx = e.clientX; sy = e.clientY;
+        try { candle.setPointerCapture(e.pointerId); } catch {}
+      });
+      candle.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        candle.style.transform = `translate(${e.clientX - sx}px, ${e.clientY - sy}px)`;
+        const s = seal.getBoundingClientRect(), c = candle.getBoundingClientRect();
+        if (!(c.right < s.left || c.left > s.right || c.bottom < s.top || c.top > s.bottom)) {
+          dragging = false; candle.style.transform = ""; openEnvelope();
+        }
+      });
+      const stopDrag = () => { dragging = false; candle.style.transform = ""; };
+      candle.addEventListener("pointerup", stopDrag);
+      candle.addEventListener("pointercancel", stopDrag);
+
+      function updateCounter() {
+        const start = new Date(counterEl.dataset.start || "2006-01-01T00:00:00");
+        const now = new Date();
+        if (!isNaN(start.getTime()) && now >= start) {
+          let years = now.getFullYear() - start.getFullYear();
+          let months = now.getMonth() - start.getMonth();
+          let days = now.getDate() - start.getDate();
+          if (days < 0) { days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); months--; }
+          if (months < 0) { months += 12; years--; }
+          const anchor = new Date(start.getFullYear() + years, start.getMonth() + months, start.getDate(), start.getHours(), start.getMinutes(), start.getSeconds());
+          let diff = Math.max(0, Math.floor((now - anchor) / 1000));
+          document.getElementById("c-years").textContent = years;
+          document.getElementById("c-months").textContent = months;
+          document.getElementById("c-days").textContent = days;
+          document.getElementById("c-hours").textContent = String(Math.floor(diff / 3600) % 24).padStart(2, "0");
+          document.getElementById("c-minutes").textContent = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+          document.getElementById("c-seconds").textContent = String(diff % 60).padStart(2, "0");
+        }
+        let target = new Date(now.getFullYear(), 0, 1, 0, 0, 0);
+        const isJan1 = now.getMonth() === 0 && now.getDate() === 1;
+        if (now >= target && !isJan1) target = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+        const jan1El = document.getElementById("jan1-countdown");
+        if (isJan1) {
+          jan1El.textContent = "النهاردة 1 يناير — عيد ميلاد سعيد وبداية سنة جديدة!";
+        } else {
+          const sec = Math.max(0, Math.floor((target - now) / 1000));
+          jan1El.textContent = `فاضل على 1 يناير: ${Math.floor(sec / 86400)} يوم و ${String(Math.floor((sec % 86400) / 3600)).padStart(2, "0")}:${String(Math.floor((sec % 3600) / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+        }
+      }
+
+      renderData(FALLBACK);
+      fetch("./birthday.json", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((json) => { if (json) renderData(json); })
+        .catch(() => {});
+      updateCounter();
+      setInterval(updateCounter, 1000);
+    })();
+  </script>
+</body>
+</html>
